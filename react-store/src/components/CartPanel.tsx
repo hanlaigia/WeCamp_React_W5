@@ -1,5 +1,6 @@
 import type React from "react";
 import type { CartItem, Product } from "../types";
+import { ClearCartConfirm } from "./ClearCartConfirm";
 
 interface CartPanelProps {
   items: CartItem[];
@@ -108,9 +109,10 @@ export const CartPanel = ({
       </ul>
       <div className="cart-footer">
         <p className="cart-total">Total: ${total.toFixed(2)}</p>
-        <button type="button" className="btn btn-danger" onClick={handleClear}>
-          Clear cart
-        </button>
+        <ClearCartConfirm onConfirm={handleClear} />
+        {/* <button type="button" className="btn btn-danger" onClick={handleClear}> */}
+        {/*   Clear cart */}
+        {/* </button> */}
       </div>
     </section>
   );

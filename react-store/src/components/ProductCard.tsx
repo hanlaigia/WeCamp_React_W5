@@ -28,7 +28,7 @@ export const ProductCard = ({
         </div>
       </div>
       <button type="button" className="btn" onClick={handleAddClick}>
-        Add to cart
+        {inCartQuantity > 0 ? `In cart (${inCartQuantity})` : "Add to cart"}
       </button>
     </article>
   );

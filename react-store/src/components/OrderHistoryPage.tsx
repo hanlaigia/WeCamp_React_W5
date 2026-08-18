@@ -19,18 +19,16 @@ export const OrderHistoryPage = ({
     );
   }
 
-  if (orders.length === 0) {
-    return (
-      <section className="panel">
-        <h2>Order history</h2>
-        <ul className="checkout-lines">
-          {orders.map((order) => (
-            <li key={order.id}>
-              Order {order.id} - ${order.total.toFixed(2)}
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
-  }
+  return (
+    <section className="panel">
+      <h2>Order history</h2>
+      <ul className="checkout-lines">
+        {orders.map((order) => (
+          <li key={order.id}>
+            Order {order.id} - ${order.total.toFixed(2)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 };

@@ -1,84 +1,114 @@
 import type React from "react";
-import type { CartItem, Product, ThemeName, User } from "./types";
+import { useEffect, useState } from "react";
+import { Provider } from "react-redux";
+import type { CartItem, Order, Product } from "./types";
 import { PRODUCTS } from "./data/products";
 import { Layout } from "./components/Layout";
-import { Header } from "./components/Header";
-import { CheckoutPage } from "./components/CheckoutPage";
-import { OrderHistoryPage } from "./components/OrderHistoryPage";
 import { ProductPage } from "./pages/ProductPage";
+import { getDiscountedTotal } from "./components/CheckoutForm";
+import { UserThemeProvider, useUserTheme } from "./state/UserThemeContext";
+import { ConnectedHeader } from "./state/ConnectedHeader";
+import { ConnectedCheckoutPage } from "./state/ConnectedCheckoutPage";
+import { ConnectedOrderHistoryPage } from "./state/ConnectedOrderHistoryPage";
+import { store, useAppDispatch, useAppSelector } from "./state/store";
+import { addItem, removeItem, increase, decrease, clear } from "./state/cartSlice";
+import { saveCart } from "./storage/persist";
+// import { useReducer } from "react";
+// import { cartReducer } from "./state/cartReducer";
+// import { Header } from "./components/Header";
+// import { CheckoutPage } from "./components/CheckoutPage";
+// import { OrderHistoryPage } from "./components/OrderHistoryPage";
+// import type { ThemeName, User } from "./types";
 
-let cartItems: CartItem[] = [];
-let user: User | null = null;
-let theme: ThemeName = "light";
+// let user: User | null = null;
+// let theme: ThemeName = "light";
 
 const getCartCount = (items: CartItem[]): number => {
   return items.reduce((sum, item) => sum + item.quantity, 0);
 };
 
-const App = (): React.JSX.Element => {
+const StoreApp = (): React.JSX.Element => {
+  // const [cartItems, dispatch] = useReducer(cartReducer, []);
+  const cartItems = useAppSelector((state) => state.cart);
+  const dispatch = useAppDispatch();
+  const { theme } = useUserTheme();
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    saveCart(cartItems);
+  }, [cartItems]);
+
   const handleAddToCart = (product: Product): void => {
-    const existing = cartItems.find((item) => item.productId === product.id);
-    if (existing) {
-      cartItems = cartItems.map((item) =>
-        item.productId === product.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item
-      );
-      return;
-    }
-    cartItems = [...cartItems, { productId: product.id, quantity: 1 }];
+    dispatch(addItem(product.id));
   };
 
   const handleIncrease = (productId: string): void => {
-    cartItems = cartItems.map((item) =>
-      item.productId === productId
-        ? { ...item, quantity: item.quantity + 1 }
-        : item
-    );
+    dispatch(increase(productId));
   };
 
   const handleDecrease = (productId: string): void => {
-    cartItems = cartItems
-      .map((item) =>
-        item.productId === productId
-          ? { ...item, quantity: item.quantity - 1 }
-          : item
-      )
-      .filter((item) => item.quantity > 0);
+    dispatch(decrease(productId));
   };
 
   const handleRemoveItem = (productId: string): void => {
-    cartItems = cartItems.filter((item) => item.productId !== productId);
+    dispatch(removeItem(productId));
   };
 
   const handleClear = (): void => {
-    cartItems = [];
+    dispatch(clear());
   };
 
-  const handleLogin = (): void => {
-    user = { name: "Jane Citizen" };
+  const handlePlaceOrder = (): void => {
+    const order: Order = {
+      id: String(Date.now()),
+      iterms: cartItems.map((item) => ({ ...item })),
+      total: getDiscountedTotal(cartItems, PRODUCTS, ""),
+    };
+    setOrders((current) => [...current, order]);
+    dispatch(clear());
   };
 
-  const handleLogout = (): void => {
-    user = null;
-  };
+  // Assignment 4 — dispatch action type của useReducer
+  // const handleAddToCart = (product: Product): void => {
+  //   dispatch({ type: "ADD_ITEM", productId: product.id });
+  // };
+  // const handleIncrease = (productId: string): void => {
+  //   dispatch({ type: "INCREASE", productId });
+  // };
+  // const handleDecrease = (productId: string): void => {
+  //   dispatch({ type: "DECREASE", productId });
+  // };
+  // const handleRemoveItem = (productId: string): void => {
+  //   dispatch({ type: "REMOVE_ITEM", productId });
+  // };
+  // const handleClear = (): void => {
+  //   dispatch({ type: "CLEAR" });
+  // };
 
-  const handleToggleTheme = (): void => {
-    theme = theme === "light" ? "dark" : "light";
-  };
+  // Assignment 2 — login/theme là let, không re-render
+  // const handleLogin = (): void => {
+  //   user = { name: "Jane Citizen" };
+  // };
+  // const handleLogout = (): void => {
+  //   user = null;
+  // };
+  // const handleToggleTheme = (): void => {
+  //   theme = theme === "light" ? "dark" : "light";
+  // };
 
   return (
     <Layout
       theme={theme}
       header={
-        <Header
-          cartCount={getCartCount(cartItems)}
-          user={user}
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
-          onLogin={handleLogin}
-          onLogout={handleLogout}
-        />
+        // <Header
+        //   cartCount={getCartCount(cartItems)}
+        //   user={user}
+        //   theme={theme}
+        //   onToggleTheme={handleToggleTheme}
+        //   onLogin={handleLogin}
+        //   onLogout={handleLogout}
+        // />
+        <ConnectedHeader cartCount={getCartCount(cartItems)} />
       }
     >
       <ProductPage
@@ -91,10 +121,25 @@ const App = (): React.JSX.Element => {
         onClear={handleClear}
       />
       <div className="lower-panels">
-        <CheckoutPage user={user} items={cartItems} products={PRODUCTS} />
-        <OrderHistoryPage user={user} />
+        {/* <CheckoutPage user={user} items={cartItems} products={PRODUCTS} /> */}
+        <ConnectedCheckoutPage
+          items={cartItems}
+          products={PRODUCTS}
+          onPlaceOrder={handlePlaceOrder}
+        />
+        <ConnectedOrderHistoryPage orders={orders} />
       </div>
     </Layout>
+  );
+};
+
+const App = (): React.JSX.Element => {
+  return (
+    <Provider store={store}>
+      <UserThemeProvider>
+        <StoreApp />
+      </UserThemeProvider>
+    </Provider>
   );
 };
 

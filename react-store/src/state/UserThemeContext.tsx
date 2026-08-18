@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
 import type React from "react";
 import type { ThemeName, User } from "../types";
 
@@ -16,12 +16,29 @@ interface UserThemeProviderProps {
   children: React.ReactNode;
 }
 
-// Assignment 3 — own user and theme with useState, then pass them in value.
 export const UserThemeProvider = ({
   children,
 }: UserThemeProviderProps): React.JSX.Element => {
+  const [user, setUser] = useState<User | null>(null);
+  const [theme, setTheme] = useState<ThemeName>("light");
+
+  const login = (): void => {
+    setUser({ name: "Jane Citizen" });
+  };
+
+  const logout = (): void => {
+    setUser(null);
+  };
+
+  const toggleTheme = (): void => {
+    setTheme((current) => (current === "light" ? "dark" : "light"));
+  };
+
+  // value={null}
   return (
-    <UserThemeContext.Provider value={null}>
+    <UserThemeContext.Provider
+      value={{ user, theme, login, logout, toggleTheme }}
+    >
       {children}
     </UserThemeContext.Provider>
   );

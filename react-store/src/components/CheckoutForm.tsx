@@ -1,4 +1,5 @@
 import type React from "react";
+import { useState } from "react";
 import type { CartItem, Product, User } from "../types";
 
 export const PROMO_CODE = "SAVE10";
@@ -50,16 +51,26 @@ export const CheckoutForm = ({
   products,
   onPlaceOrder,
 }: CheckoutFormProps): React.JSX.Element => {
-  const promoCode = "";
-  const hasAgreed = false;
+  // const promoCode = "";
+  const [promoCode, setPromoCode] = useState("");
+  // const hasAgreed = false;
+  const [hasAgreed, setHasAgreed] = useState(false);
 
   const handlePromoChange = (
-    _event: React.ChangeEvent<HTMLInputElement>
-  ): void => {};
+    event: React.ChangeEvent<HTMLInputElement>
+  ): void => {
+    setPromoCode(event.target.value);
+  };
 
   const handleAgreeChange = (
-    _event: React.ChangeEvent<HTMLInputElement>
-  ): void => {};
+    event: React.ChangeEvent<HTMLInputElement>
+  ): void => {
+    setHasAgreed(event.target.checked);
+  };
+
+  // const handleAgreeChange = (
+  //   _event: React.ChangeEvent<HTMLInputElement>
+  // ): void => {};
 
   const handlePlaceOrder = (): void => {
     onPlaceOrder();

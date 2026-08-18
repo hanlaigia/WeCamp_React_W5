@@ -1,4 +1,5 @@
 import type React from "react";
+import { useState } from "react";
 
 interface ClearCartConfirmProps {
   onConfirm: () => void;
@@ -8,15 +9,20 @@ interface ClearCartConfirmProps {
 export const ClearCartConfirm = ({
   onConfirm,
 }: ClearCartConfirmProps): React.JSX.Element => {
-  const isConfirmingClear: boolean = false;
+  // const isConfirmingClear: boolean = false;
+  const [isConfirmingClear, setIsConfirmingClear] = useState(false);
 
-  const handleAskClear = (): void => {};
+  const handleAskClear = (): void => {
+    setIsConfirmingClear(true);
+  };
 
   const handleConfirmClear = (): void => {
     onConfirm();
   };
 
-  const handleCancelClear = (): void => {};
+  const handleCancelClear = (): void => {
+    setIsConfirmingClear(false);
+  };
 
   return isConfirmingClear ? (
     <div className="field-row">

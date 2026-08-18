@@ -1,10 +1,12 @@
 import React from "react";
 import { CartItem, Product, User } from "../types";
+import { CheckoutForm } from "./CheckoutForm";
 
 interface CheckoutPageProps {
   user: User | null;
   items: CartItem[];
   products: Product[];
+  onPlaceOrder: () => void;
 }
 
 const findProduct = (
@@ -18,6 +20,7 @@ export const CheckoutPage = ({
   user,
   items,
   products,
+  onPlaceOrder,
 }: CheckoutPageProps): React.JSX.Element => {
   if (!user) {
     return (
@@ -67,7 +70,13 @@ export const CheckoutPage = ({
         })}
       </ul>
       <p className="cart-total">Order total: ${total.toFixed(2)}</p>
-      <p className="muted">Payment is not implemented in this sandbox.</p>
+      <CheckoutForm
+        user={user}
+        items={items}
+        products={products}
+        onPlaceOrder={onPlaceOrder}
+      />
+      {/* Payment is not implemented in this sandbox. */}
     </section>
   );
 };

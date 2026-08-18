@@ -1,6 +1,8 @@
 import type React from "react";
+import { useState } from "react";
 import type { CartItem, Product } from "../types";
 import { ProductCard } from "./ProductCard";
+import { ProductSearch, getFilteredProducts } from "./ProductSearch";
 
 interface ProductListProps {
   products: Product[];
@@ -21,11 +23,24 @@ export const ProductList = ({
   cartItems = [],
   onAddToCart,
 }: ProductListProps): React.JSX.Element => {
+  const [query, setQuery] = useState("");
+
+  const handleQueryChange = (nextQuery: string): void => {
+    setQuery(nextQuery);
+  };
+
+  const visibleProducts = getFilteredProducts(products, query);
+
   return (
     <section className="panel">
       <h2>Products</h2>
+      <ProductSearch
+        products={products}
+        query={query}
+        onQueryChange={handleQueryChange}
+      />
       <div className="product-list">
-        {products.map((product) => (
+        {visibleProducts.map((product) => (
           <ProductCard
             key={product.id}
             product={product}
